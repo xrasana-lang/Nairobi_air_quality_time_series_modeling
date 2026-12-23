@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
-    "pandas>=3.1.0",
+    "pandas>=3.1.2",
     "pyarrow>=26.0.0",
     "pymongo>=4.19.0",
     "scikit-learn>=1.9.1",
