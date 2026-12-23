@@ -4,6 +4,10 @@ A reproducible Python and MongoDB project that ingests hourly PM2.5 sensor data,
 
 The project uses readings from 10 sensors in Nairobi. It combines database exploration and data wrangling with lag-feature engineering, linear regression, autoregressive models, and ARMA modelling. The results are deliberately reported with their limitations: the models improve on a persistence baseline, but the low R² values show that past PM2.5 readings alone do not explain most hourly variation.
 
+**Headline result:** multi-lag regression beats the persistence baseline on MAE (7.38 vs 9.26), but R² stays low (0.09) — switching between 10 sensors limits what past PM2.5 alone can predict. See [Results](#results).
+
+![Hourly PM2.5 across 10 Nairobi sensors, Jan 2024 to Feb 2025](reports/figures/pm25_hourly_series.png)
+
 ## Why this project matters
 
 Air-quality data is time-dependent and operationally messy. A useful workflow must preserve timestamps, handle time zones, support reproducible transformations, and evaluate models in a way that does not use future observations to predict the past.
@@ -79,11 +83,14 @@ This project demonstrates practical foundations for Data Engineering and Analyti
 - Comparing models with MAE, RMSE, R², AIC, and BIC
 - Interpreting weak results honestly instead of hiding poor fit
 - Connecting data-engineering decisions to modelling reliability
+- Testing the wrangling logic without a live database (fake-client unit tests, run in CI)
+- Verifying the whole workflow end to end on synthetic data when the source data cannot be redistributed
 
 ## Repository structure
 
 ```text
 .
+├── .github/workflows/ci.yml         # pytest + synthetic-demo smoke test
 ├── data/
 │   ├── raw/                         # source Parquet file; not committed
 │   └── processed/                   # generated data; not committed
@@ -92,11 +99,13 @@ This project demonstrates practical foundations for Data Engineering and Analyti
 │   ├── 3.2_linear_regression_lags.ipynb
 │   ├── 3.3_autoregressive_models.ipynb
 │   └── 3.4_arma_models.ipynb
-├── reports/
-│   └── figures/                     # saved charts
+├── reports/figures/                 # saved charts (incl. synthetic-demo forecast)
 ├── src/
+│   ├── demo_synthetic.py            # no-MongoDB demo of the full wrangle→evaluate path
 │   ├── load_mongo_data.py           # Parquet to MongoDB loader
-│   └── mongo_wrangle.py             # reusable wrangle_data() function
+│   └── mongo_wrangle.py             # wrangle_data(), records_to_frame(), add_lag_features()
+├── tests/                           # unit tests (fake MongoDB client; no server needed)
+├── docker-compose.yml               # local MongoDB 7
 ├── pyproject.toml
 ├── uv.lock
 └── README.md
@@ -104,18 +113,25 @@ This project demonstrates practical foundations for Data Engineering and Analyti
 
 ## Running the project
 
-You need Python, [uv](https://docs.astral.sh/uv/), Docker, and access to the course-provided `nairobi.parquet` file.
+### Quick demo (no MongoDB or course data needed)
+
+The course-provided `nairobi.parquet` cannot be redistributed, so `src/demo_synthetic.py` runs the same transformation path as the notebooks — `records_to_frame()` (the core of `wrangle_data()`) → `add_lag_features()` → chronological persistence-vs-regression evaluation — on synthetic documents with the MongoDB schema. It proves the workflow runs end to end; it is **not** a result on real data.
 
 ```bash
-# Install the project environment
 uv sync
+uv run python src/demo_synthetic.py   # synthetic wrangle → lags → evaluation + chart
+uv run pytest -q                      # unit tests for the wrangling helpers (no MongoDB needed)
+```
 
-# Start MongoDB 7 locally
-docker run -d --name nairobi-mongo -p 27017:27017 \
-  -v nairobi-mongo-data:/data/db mongo:7
+![Synthetic demo: actual vs persistence baseline vs multi-lag regression](reports/figures/demo_synthetic_forecast.png)
 
-# Place nairobi.parquet in data/raw/, then load it
-uv run python src/load_mongo_data.py
+### Full pipeline (course data + MongoDB)
+
+You also need Docker and access to the course-provided `nairobi.parquet` file:
+
+```bash
+docker compose up -d                  # local MongoDB 7 (see docker-compose.yml)
+uv run python src/load_mongo_data.py  # place nairobi.parquet in data/raw/ first
 ```
 
 Open the notebooks in order using the project environment as the Jupyter kernel:

@@ -1,0 +1,20 @@
+# Local MongoDB 7 for the Nairobi air-quality notebooks.
+#
+#   docker compose up -d
+#   uv run python src/load_mongo_data.py
+#   docker compose down        # stop (data volume is kept)
+#   docker compose down -v     # stop and delete the data volume
+#
+# The host defaults to localhost:27017; set MONGO_HOST to use another host.
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: nairobi-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - nairobi-mongo-data:/data/db
+
+volumes:
+  nairobi-mongo-data:
