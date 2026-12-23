@@ -44,9 +44,7 @@ def records_to_frame(records):
         # (e.g. value_type, sensor_id) never leak into the result.
         pd.DataFrame(records)[["timestamp", "value"]]
         .assign(
-            timestamp=lambda x: pd.to_datetime(x["timestamp"])
-            .dt.tz_localize("UTC")
-            .dt.tz_convert("Africa/Nairobi")
+            timestamp=lambda x: pd.to_datetime(x["timestamp"]).dt.tz_localize("UTC").dt.tz_convert("Africa/Nairobi")
         )
         .set_index("timestamp")
         .dropna()
@@ -118,9 +116,7 @@ def wrangle_data(db="air-quality", collection="nairobi", host=None, port=27017, 
     client = MongoClient(f"mongodb://{host}:{port}", serverSelectionTimeoutMS=3000)
     try:
         records = list(
-            client[db][collection]
-            .find(query, projection={"timestamp": 1, "value": 1, "_id": 0})
-            .sort("timestamp", 1)
+            client[db][collection].find(query, projection={"timestamp": 1, "value": 1, "_id": 0}).sort("timestamp", 1)
         )
     finally:
         client.close()

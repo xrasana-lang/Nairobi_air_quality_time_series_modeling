@@ -40,8 +40,9 @@ def load_nairobi_to_mongodb(
 
     existing = collection.count_documents({})
     if existing and not replace:
-        print(f"{db_name}.{collection_name} already has {existing:,} documents; "
-              "nothing loaded (use --replace to reload).")
+        print(
+            f"{db_name}.{collection_name} already has {existing:,} documents; nothing loaded (use --replace to reload)."
+        )
         client.close()
         return
 

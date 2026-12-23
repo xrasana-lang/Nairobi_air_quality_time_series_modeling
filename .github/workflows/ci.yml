@@ -18,6 +18,14 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      - name: Set up Python (pinned in .python-version)
+        run: uv python install
+
+      - name: Lint and format check
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+
       - name: Run tests
         run: uv run pytest -q
 

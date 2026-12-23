@@ -40,6 +40,7 @@ def hourly_frame(n=24):
 # records_to_frame: the shared core of wrangle_data()
 # --------------------------------------------------------------------------
 
+
 def test_records_to_frame_sorts_and_indexes():
     records = make_records(5)
     shuffled = [records[3], records[0], records[4], records[1], records[2]]
@@ -75,6 +76,7 @@ def test_records_to_frame_empty_raises():
 # --------------------------------------------------------------------------
 # wrangle_data(): query construction + MongoDB plumbing (fake client)
 # --------------------------------------------------------------------------
+
 
 class FakeCursor(list):
     def sort(self, *_args):
@@ -156,6 +158,7 @@ def test_wrangle_data_empty_result_raises(fake_mongo, monkeypatch):
 # add_lag_features()
 # --------------------------------------------------------------------------
 
+
 def test_add_lag_features_values_and_row_count():
     frame = hourly_frame(24)
     modelled = add_lag_features(frame)
@@ -182,6 +185,7 @@ def test_add_lag_features_custom_lags():
 # --------------------------------------------------------------------------
 # Synthetic demo path (same code the demo script runs)
 # --------------------------------------------------------------------------
+
 
 def test_synthetic_documents_shape_and_schema():
     documents = demo_synthetic.make_synthetic_documents(hours=48, seed=1)

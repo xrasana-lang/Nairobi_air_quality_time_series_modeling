@@ -65,6 +65,10 @@ The multiple-lag regression model achieved the lowest MAE in the main comparison
 | Linear regression, lag 1 | 7.4591 | 9.2876 | 0.0729 |
 | Linear regression, lags 1, 2, 3, 7 | 7.3771 | 9.1993 | 0.0904 |
 
+![Actual vs single-lag regression prediction, first days of the test period](reports/figures/actual_vs_predicted_first_days.png)
+
+*First days of the chronological test period (single-lag model, notebook 3.2). The full 1,755-hour test chart is saved as [`actual_vs_predicted_full_test.png`](reports/figures/actual_vs_predicted_full_test.png), and the predicted-vs-actual scatter as [`actual_vs_predicted_scatter.png`](reports/figures/actual_vs_predicted_scatter.png) — predictions cluster near the mean while actuals spike, which is exactly what the low R² means.*
+
 ### Autoregressive and ARMA models
 
 ACF/PACF diagnostics supported short-term dependence, but the 10-sensor series behaves like a patchwork of different instruments. On the first 30 test steps, AR(3) achieved an MAE of 7.78 and improved on the persistence baseline MAE of 10.42. The full-test ARMA(2,1) forecast achieved MAE 7.80, a 15.7% improvement over its persistence baseline of 9.25, but its R² was approximately zero.
@@ -83,14 +87,14 @@ This project demonstrates practical foundations for Data Engineering and Analyti
 - Comparing models with MAE, RMSE, R², AIC, and BIC
 - Interpreting weak results honestly instead of hiding poor fit
 - Connecting data-engineering decisions to modelling reliability
-- Testing the wrangling logic without a live database (fake-client unit tests, run in CI)
+- Testing the wrangling logic without a live database (fake-client unit tests, ruff lint/format, and a pinned Python version — all enforced in CI)
 - Verifying the whole workflow end to end on synthetic data when the source data cannot be redistributed
 
 ## Repository structure
 
 ```text
 .
-├── .github/workflows/ci.yml         # pytest + synthetic-demo smoke test
+├── .github/                       # CI (pytest + ruff + demo) and Dependabot
 ├── data/
 │   ├── raw/                         # source Parquet file; not committed
 │   └── processed/                   # generated data; not committed
@@ -99,13 +103,15 @@ This project demonstrates practical foundations for Data Engineering and Analyti
 │   ├── 3.2_linear_regression_lags.ipynb
 │   ├── 3.3_autoregressive_models.ipynb
 │   └── 3.4_arma_models.ipynb
-├── reports/figures/                 # saved charts (incl. synthetic-demo forecast)
+├── reports/figures/                 # saved charts (real-data results + synthetic demo)
 ├── src/
 │   ├── demo_synthetic.py            # no-MongoDB demo of the full wrangle→evaluate path
 │   ├── load_mongo_data.py           # Parquet to MongoDB loader
 │   └── mongo_wrangle.py             # wrangle_data(), records_to_frame(), add_lag_features()
-├── tests/                           # unit tests (fake MongoDB client; no server needed)
+├── tests/                           # unit tests for wrangle + loader (fake MongoDB; no server needed)
 ├── docker-compose.yml               # local MongoDB 7
+├── .python-version                  # pinned Python (3.12)
+├── LICENSE                          # MIT
 ├── pyproject.toml
 ├── uv.lock
 └── README.md
@@ -147,4 +153,4 @@ The MongoDB host defaults to `localhost`. Set the `MONGO_HOST` environment varia
 
 The combined series switches between 10 sensors at different locations, so consecutive observations may come from different instruments. This creates sensor-to-sensor variation that can look like noise or false shocks. The data also does not state its timezone, so the UTC assumption is a project convention.
 
-The models use only past PM2.5 readings. The low test R² values suggest that weather, traffic, location, seasonality, and sensor identity could add useful explanatory power. Future improvements could include sensor-specific modelling, explicit daily seasonality, richer exogenous features, automated data-quality checks, experiment tracking, and scheduled pipeline execution.
+The models use only past PM2.5 readings. The low test R² values suggest that weather, traffic, location, seasonality, and sensor identity could add useful explanatory power. Automated checks now cover the wrangling and loading code (unit tests with a fake MongoDB client, ruff lint/format, and a synthetic end-to-end demo in CI), but they cannot validate the real course data itself. Future improvements could include sensor-specific modelling (testing whether the low R² is caused by sensor-switching), explicit daily seasonality, richer exogenous features, experiment tracking, and scheduled pipeline execution.

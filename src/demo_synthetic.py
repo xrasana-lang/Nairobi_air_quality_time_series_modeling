@@ -66,7 +66,7 @@ def make_synthetic_documents(hours=3000, seed=42):
             "value_type": "P2",
             "sensor_id": s,
         }
-        for ts, v, s in zip(timestamps, values, sensors)
+        for ts, v, s in zip(timestamps, values, sensors, strict=True)
     ]
 
 
